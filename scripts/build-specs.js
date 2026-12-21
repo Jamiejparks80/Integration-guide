@@ -41,6 +41,7 @@ function buildOpenApi() {
       const op = { tags: [g.name], summary: e.d, description: e.n, operationId: opId(e), responses: {} };
       const params = (e.p.match(/\{(\w+)\}/g) || []).map((p) => p.slice(1, -1));
       if (params.length) op.parameters = params.map((name) => ({ name, in: 'path', required: true, schema: { type: 'integer', format: 'int64' } }));
+      if (e.q) op.parameters = (op.parameters || []).concat(e.q.map((q) => ({ name: q.name, in: 'query', required: false, description: q.note, schema: q.enum ? { type: 'string', enum: q.enum } : { type: 'string' } })));
       if (e.req) op.requestBody = { required: true, content: { 'application/json': { schema: ref(e.req) } } };
       Object.keys(e.codes).forEach((code) => {
         const r = { description: e.codes[code] };
@@ -48,6 +49,11 @@ function buildOpenApi() {
         op.responses[code] = r;
       });
       paths[e.p] = paths[e.p] || {};
+      // API v2 endpoints sit on the host root, not under /services.
+      if (e.root) paths[e.p].servers = [
+        { url: API.hosts.staging, description: 'Staging' },
+        { url: API.hosts.production, description: 'Production' }
+      ];
       paths[e.p][e.m.toLowerCase()] = op;
     });
   });
@@ -58,7 +64,7 @@ function buildOpenApi() {
     info: {
       title: 'Muuvo Partner API',
       version: API.version,
-      description: 'Partner API for sending tenancies, tenant leads and home buyers to Muuvo. Full guide: https://developerguide.muuvo.dev/'
+      description: 'Partner API for sending tenancies, tenant leads and home buyers to Muuvo, and reading back sales and commission. Full guide: https://developerguide.muuvo.dev/'
     },
     servers: [
       { url: API.servers.staging, description: 'Staging' },
@@ -83,9 +89,10 @@ function buildPostman() {
       const request = {
         method: e.m,
         header: e.req ? [{ key: 'Content-Type', value: 'application/json' }] : [],
-        url: { raw: '{{baseUrl}}/' + segs.join('/'), host: ['{{baseUrl}}'], path: segs, variable },
+        url: { raw: (e.root ? '{{hostUrl}}/' : '{{baseUrl}}/') + segs.join('/'), host: [e.root ? '{{hostUrl}}' : '{{baseUrl}}'], path: segs, variable },
         description: e.n
       };
+      if (e.q) request.url.query = e.q.map((q) => ({ key: q.name, value: q.enum ? q.enum[0] : '', description: q.note, disabled: true }));
       if (e.req) {
         const body = Array.isArray(e.req) ? [API.schemas[e.req[0]]] : API.schemas[e.req];
         request.body = { mode: 'raw', raw: JSON.stringify(body, null, 2), options: { raw: { language: 'json' } } };
@@ -102,6 +109,7 @@ function buildPostman() {
     auth: { type: 'apikey', apikey: [{ key: 'key', value: API.authHeader, type: 'string' }, { key: 'value', value: '{{apiKey}}', type: 'string' }, { key: 'in', value: 'header', type: 'string' }] },
     variable: [
       { key: 'baseUrl', value: API.servers.staging },
+      { key: 'hostUrl', value: API.hosts.staging },
       { key: 'apiKey', value: '' }
     ],
     item

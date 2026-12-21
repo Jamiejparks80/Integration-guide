@@ -520,7 +520,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
       <div class="note"><strong>Starting with a new tenancy</strong><p>If you only have a new tenancy, use steps 1 to 4 for it, then send the move-in readings with <code>/start</code>. Notice given is preferred, because the void period is only covered when Muuvo has the outgoing tenancy.</p></div>
 
       <h3>Endpoint reference</h3>
-      <p>Every endpoint available to integration partners, grouped by record. Select one to see its fields, an example request in your language, the possible responses and an example response. Code examples use staging; switch the base URL to production once you have production keys.</p>
+      <p>Every endpoint available to integration partners, grouped by record. Select one to see its fields, an example request in your language, the possible responses and an example response. Code examples use staging; switch the base URL to production once you have production keys. Sales is an API v2 endpoint, so its path starts from the host (<code>https://agent.muuvo.co.uk/api/v2/sales</code>) rather than <code>/services</code>.</p>
       <div id="endpoints" class="ep-groups"></div>
     </section>
 
@@ -716,10 +716,11 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
       <div class="sec-head"><h2>Status and reporting</h2><span class="sec-label">Reporting</span></div>
       <ul>
         <li><b>Completion.</b> When the council, water and energy have all been notified, we send a letting agent receipt to the agency. This is the last step for both a move-in and a move-out. A matching confirmation through the API is being planned.</li>
+        <li><b>Sales and commission.</b> <code>GET /api/v2/sales</code> returns the agency's sales, newest first, with the date of sale and commission split into pending, ready for payment and paid, plus totals. Filter by <code>paymentStatus</code> if you only want one. See <a href="#build">Sales in the endpoint reference</a>.</li>
         <li><b>Monthly reports.</b> Everything is reported against the tenancy ID. You'll receive monthly reports covering the agencies in your portfolio, including services taken and commission.</li>
         <li><b>Webhooks.</b> There are no webhooks at present. Posting sales outcomes back against each tenancy is something we can look at with you.</li>
       </ul>
-      <div class="note"><strong>Not for integrators</strong><p><code>/addSales</code> appears in the Swagger, but it's used by our call centre partners to report sales to Muuvo. You don't need it.</p></div>
+      <div class="note"><strong>Not for integrators</strong><p><code>/addSales</code> appears in the Swagger, but it's used by our call centre partners to report sales to Muuvo. You don't need it. To read your sales back, use <code>GET /api/v2/sales</code>.</p></div>
     </section>
 
     <!-- Go live -->
@@ -780,6 +781,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
         <table>
           <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
           <tbody>
+            <tr><td><b>1.1</b></td><td>December 2026</td><td>Added Get Sales (<code>GET /api/v2/sales</code>): the agency's sales with date of sale and commission balances by payment status, with an optional <code>paymentStatus</code> filter.</td></tr>
             <tr><td><b>1.0</b></td><td>October 2026</td><td>First release of the partner guide, covering landlords, properties, tenancies, tenants, tenant leads and home buyers.</td></tr>
           </tbody>
         </table>
@@ -892,33 +894,34 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
   }
   function fill(e, ps, f) { var i = 0; return e.p.replace(/\{(\w+)\}/g, function () { return f(ps[i++].v); }); }
   function indent(t, n) { var pad = new Array(n + 1).join(' '); return t.split('\n').map(function (l) { return pad + l; }).join('\n'); }
+  function baseUrl(e) { return e.root ? API.hosts.staging : API.servers.staging; }
   function samples(e, g) {
-    var ps = params(e, g), bodyObj = e.req ? example(e.req) : null;
+    var ps = params(e, g), bodyObj = e.req ? example(e.req) : null, BASE = baseUrl(e);
     var json = bodyObj ? JSON.stringify(bodyObj, null, 2) : null;
     var hasJson = e.m !== 'DELETE';
     var s = {};
 
     // curl
-    var c = (e.m === 'GET' ? 'curl' : 'curl -X ' + e.m) + ' "' + API.servers.staging + e.p + '" \\\n  -H "' + API.authHeader + ': $MUUVO_API_KEY"';
+    var c = (e.m === 'GET' ? 'curl' : 'curl -X ' + e.m) + ' "' + BASE + e.p + '" \\\n  -H "' + API.authHeader + ': $MUUVO_API_KEY"';
     if (json) c += ' \\\n  -H "Content-Type: application/json" \\\n  -d \'' + json + '\'';
     s.curl = c;
 
     // JavaScript (Node 18+ or browser fetch)
-    var js = "const BASE_URL = '" + API.servers.staging + "';\nconst API_KEY = process.env.MUUVO_API_KEY;\n";
+    var js = "const BASE_URL = '" + BASE + "';\nconst API_KEY = process.env.MUUVO_API_KEY;\n";
     ps.forEach(function (x) { js += 'const ' + x.v + ' = 0; // your ' + x.v + '\n'; });
     if (json) js += '\nconst body = ' + json + ';\n';
     js += '\nconst response = await fetch(`${BASE_URL}' + fill(e, ps, function (v) { return '${' + v + '}'; }) + '`, {\n  method: \'' + e.m + '\',\n  headers: {\n    \'' + API.authHeader + '\': API_KEY' + (json ? ",\n    'Content-Type': 'application/json'" : '') + '\n  }' + (json ? ',\n  body: JSON.stringify(body)' : '') + '\n});\nif (!response.ok) throw new Error(`Muuvo API error ${response.status}`);\n' + (hasJson ? 'const data = await response.json();\nconsole.log(data);' : 'console.log(response.status);');
     s.js = js;
 
     // Python (requests)
-    var py = 'import os\nimport requests\n\nBASE_URL = "' + API.servers.staging + '"\nHEADERS = {"' + API.authHeader + '": os.environ["MUUVO_API_KEY"]}\n';
+    var py = 'import os\nimport requests\n\nBASE_URL = "' + BASE + '"\nHEADERS = {"' + API.authHeader + '": os.environ["MUUVO_API_KEY"]}\n';
     ps.forEach(function (x) { py += snake(x.v) + ' = 0  # your ' + x.v + '\n'; });
     if (json) py += '\nbody = ' + json.replace(/: true/g, ': True').replace(/: false/g, ': False').replace(/: null/g, ': None') + '\n';
     py += '\nresponse = requests.' + e.m.toLowerCase() + '(f"{BASE_URL}' + fill(e, ps, function (v) { return '{' + snake(v) + '}'; }) + '", headers=HEADERS' + (json ? ', json=body' : '') + ')\nresponse.raise_for_status()\n' + (hasJson ? 'print(response.json())' : 'print(response.status_code)');
     s.py = py;
 
     // PHP (cURL)
-    var php = "<?php\n$baseUrl = '" + API.servers.staging + "';\n$apiKey = getenv('MUUVO_API_KEY');\n";
+    var php = "<?php\n$baseUrl = '" + BASE + "';\n$apiKey = getenv('MUUVO_API_KEY');\n";
     ps.forEach(function (x) { php += '$' + x.v + ' = 0; // your ' + x.v + '\n'; });
     if (json) php += "\n$body = <<<'JSON'\n" + json + '\nJSON;\n';
     php += '\n$ch = curl_init("{$baseUrl}' + fill(e, ps, function (v) { return '{$' + v + '}'; }) + '");\ncurl_setopt_array($ch, [\n    CURLOPT_CUSTOMREQUEST => \'' + e.m + '\',\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "' + API.authHeader + ': {$apiKey}",' + (json ? "\n        'Content-Type: application/json'," : '') + '\n    ],' + (json ? '\n    CURLOPT_POSTFIELDS => $body,' : '') + '\n]);\n$response = curl_exec($ch);\n$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);\ncurl_close($ch);\n\nif ($status >= 400) {\n    throw new RuntimeException("Muuvo API error {$status}: {$response}");\n}\n' + (hasJson ? 'print_r(json_decode($response, true));' : 'echo $status;');
@@ -926,7 +929,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 
     // C# (.NET 7+, HttpClient)
     var rel = fill(e, ps, function (v) { return '{' + v + '}'; }).replace(/^\//, '');
-    var cs = 'using System.Text;\n\nusing var client = new HttpClient { BaseAddress = new Uri("' + API.servers.staging + '/") };\nclient.DefaultRequestHeaders.Add("' + API.authHeader + '", Environment.GetEnvironmentVariable("MUUVO_API_KEY"));\n';
+    var cs = 'using System.Text;\n\nusing var client = new HttpClient { BaseAddress = new Uri("' + BASE + '/") };\nclient.DefaultRequestHeaders.Add("' + API.authHeader + '", Environment.GetEnvironmentVariable("MUUVO_API_KEY"));\n';
     ps.forEach(function (x) { cs += 'var ' + x.v + ' = 0; // your ' + x.v + '\n'; });
     var url = (ps.length ? '$"' : '"') + rel + '"';
     if (json) cs += '\nvar json = """\n' + indent(json, 4) + '\n    """;\n';
@@ -950,6 +953,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
         var body = '<p>' + esc(e.n) + '</p>';
         var ps = params(e, g);
         if (ps.length) body += '<h5>Path parameters</h5><p class="pp">' + ps.map(function (x) { return '<code>' + esc(x.p) + '</code> number, required'; }).join('<br>') + '</p>';
+        if (e.q) body += '<h5>Query parameters</h5><p class="pp">' + e.q.map(function (x) { return '<code>' + esc(x.name) + '</code> string. ' + esc(x.note) + (x.enum ? ' One of ' + x.enum.map(function (v) { return '<code>' + esc(v) + '</code>'; }).join(', ') + '.' : ''); }).join('<br>') + '</p>';
         if (e.req) body += '<h5>Request fields</h5>' + fieldTable(example(e.req)) + '<h5>Request body</h5>' + codeBlock(e.m + ' ' + e.p, example(e.req));
         body += '<h5>Code example</h5>' + sampleBlock(e, g);
         body += '<h5>Responses</h5>' + codesList(e.codes);

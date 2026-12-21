@@ -30,7 +30,8 @@
     AddTenantLead: { title: 'string', firstName: 'string', lastName: 'string', contactNumber: 'string', email: 'string', address: address, dateOfBirth: 'string', moveInDate: 'string', mediaOptIn: true, energyOptIn: true },
     TenantLead: { id: 0, title: 'string', firstName: 'string', lastName: 'string', contactNumber: 'string', email: 'string', address: address, council: 'string', waterSupplier: 'string', hasGas: true, gas: leadGas, electric: leadElectric, dateofBirth: 'string', moveInDate: 'string', mediaOptIn: true, energyOptIn: true },
     AddHomeBuyer: { title: 'string', firstName: 'string', lastName: 'string', contactNumber: 'string', email: 'string', address: address, dateOfBirth: 'string', expectedCompletionDate: 'string', mediaOptIn: true, energyOptIn: true },
-    HomeBuyer: { id: 0, title: 'string', firstName: 'string', lastName: 'string', contactNumber: 'string', email: 'string', address: address, council: 'string', waterSupplier: 'string', hasGas: true, gas: leadGas, electric: leadElectric, dateofBirth: 'string', expectedCompletionDate: 'string', mediaOptIn: true, energyOptIn: true }
+    HomeBuyer: { id: 0, title: 'string', firstName: 'string', lastName: 'string', contactNumber: 'string', email: 'string', address: address, council: 'string', waterSupplier: 'string', hasGas: true, gas: leadGas, electric: leadElectric, dateofBirth: 'string', expectedCompletionDate: 'string', mediaOptIn: true, energyOptIn: true },
+    SalesResponse: { resultCode: 'string', data: [{ id: 0, saleRef: 'string', externalSalesRef: 'string', dateOfSale: 'string', status: 'string', paymentStatus: 'string', commission: 0, pendingBalance: 0, readyForPaymentBalance: 0, paidBalance: 0 }], meta: { totalPendingBalance: 0, totalReadyForPaymentBalance: 0, totalPaidBalance: 0, cancelledCount: 0, errorCount: 0, count: 0 } }
   };
 
   var DATE = 'Send as DD-MM-YYYY. Returned as YYYY-MM-DD.';
@@ -50,7 +51,27 @@
     forwardingAddress: "The outgoing tenants' forwarding address, sent at move-out.",
     isStudentLet: 'Tells the council it is a student property.',
     mediaOptIn: 'The lead has opted in to media offers.', energyOptIn: 'The lead has opted in to energy offers.',
-    resultId: 'The ID of the record created or updated.', Errors: 'Problems with the request, if any.'
+    resultId: 'The ID of the record created or updated.', Errors: 'Problems with the request, if any.',
+    // Get Sales (matched by full path, so they don't clash with fields elsewhere)
+    'resultCode': 'success or fail.',
+    'data': 'Your sales, newest first. Left out when no sales match.',
+    'data[].id': 'Muuvo sale ID.',
+    'data[].saleRef': 'Muuvo sale reference.',
+    'data[].externalSalesRef': 'The supplier or partner reference for the sale. Can be null.',
+    'data[].dateOfSale': 'Returned as YYYY-MM-DD.',
+    'data[].status': 'Sale, No Sale, Error or Cancelled.',
+    'data[].paymentStatus': 'Pending, Ready for Payment, Paid or Cancelled.',
+    'data[].commission': 'The commission value stored for the sale.',
+    'data[].pendingBalance': 'commission when paymentStatus is Pending and status is Sale, otherwise 0.',
+    'data[].readyForPaymentBalance': 'commission when paymentStatus is Ready for Payment and the sale is not cancelled, otherwise 0.',
+    'data[].paidBalance': 'commission when paymentStatus is Paid and status is Sale, otherwise 0.',
+    'meta': 'Totals across the sales returned.',
+    'meta.totalPendingBalance': 'Sum of pendingBalance.',
+    'meta.totalReadyForPaymentBalance': 'Sum of readyForPaymentBalance.',
+    'meta.totalPaidBalance': 'Sum of paidBalance.',
+    'meta.cancelledCount': 'Sales treated as cancelled, including No Sale.',
+    'meta.errorCount': 'Sales with a status of Error.',
+    'meta.count': 'Sales returned in data, including cancelled and error sales.'
   };
 
   var enums = {
@@ -105,6 +126,12 @@
       { m: 'GET', p: '/homeBuyers/{id}', d: 'Get a home buyer', n: 'Returns one home buyer, including utility data for the address.', res: 'HomeBuyer', codes: codes({ 404: 'Home buyer not found' }) },
       { m: 'PUT', p: '/homeBuyers/{id}', d: 'Update a home buyer', n: 'Send the full home buyer with the corrections.', req: 'AddHomeBuyer', res: 'APIResponse', codes: codes({ 400: 'Invalid inputs', 404: 'Invalid ID' }) },
       { m: 'DELETE', p: '/homeBuyers/{id}', d: 'Delete a home buyer', n: 'Removes the home buyer.', codes: { 400: 'Invalid ID supplied', 404: 'Home buyer not found' } }
+    ] },
+    { name: 'Sales', endpoints: [
+      // root: true means the path sits on the host, not under /services (API v2).
+      { m: 'GET', p: '/api/v2/sales', root: true, d: 'Get sales and commission', n: 'Returns the sales for the agency the API key belongs to, newest first, with the date of sale and commission balances by payment status. Sales made by the agency\'s users with no company set are included. Sales that have not qualified are left out, using the same rule as the agent dashboard commission totals. A sale counts as cancelled when paymentStatus is Cancelled, or status is Cancelled or No Sale. This is an API v2 endpoint, so it sits on the host rather than under /services.',
+        q: [{ name: 'paymentStatus', note: 'Optional. Only return sales with this payment status (not case-sensitive).', enum: ['Pending', 'Ready for Payment', 'Paid', 'Cancelled'] }],
+        res: 'SalesResponse', codes: { 200: 'Successful operation', 401: 'X-Muuvo-Key missing or invalid', 500: 'Unexpected error' } }
     ] }
   ];
 
@@ -112,8 +139,10 @@
   var idNames = { 'Tenant leads': 'tenantLeadId', 'Home buyers': 'homeBuyerId' };
 
   var model = {
-    version: '1.0',
+    version: '1.1',
     servers: { staging: 'https://agent.muuvostaging.com/services', production: 'https://agent.muuvo.co.uk/services' },
+    // Host roots, for endpoints marked root: true (API v2, e.g. /api/v2/sales).
+    hosts: { staging: 'https://agent.muuvostaging.com', production: 'https://agent.muuvo.co.uk' },
     authHeader: 'X-Muuvo-Key',
     schemas: schemas, notes: notes, enums: enums, groups: groups, idNames: idNames
   };
