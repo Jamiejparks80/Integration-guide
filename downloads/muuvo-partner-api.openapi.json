@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Muuvo Partner API",
-    "version": "1.0",
-    "description": "Partner API for sending tenancies, tenant leads and home buyers to Muuvo. Full guide: https://developerguide.muuvo.dev/"
+    "version": "1.1",
+    "description": "Partner API for sending tenancies, tenant leads and home buyers to Muuvo, and reading back sales and commission. Full guide: https://developerguide.muuvo.dev/"
   },
   "servers": [
     {
@@ -38,6 +38,9 @@
     },
     {
       "name": "Home buyers"
+    },
+    {
+      "name": "Sales"
     }
   ],
   "paths": {
@@ -1190,6 +1193,61 @@
           }
         ]
       }
+    },
+    "/api/v2/sales": {
+      "servers": [
+        {
+          "url": "https://agent.muuvostaging.com",
+          "description": "Staging"
+        },
+        {
+          "url": "https://agent.muuvo.co.uk",
+          "description": "Production"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Sales"
+        ],
+        "summary": "Get sales and commission",
+        "description": "Returns the sales for the agency the API key belongs to, newest first, with the date of sale and commission balances by payment status. Sales made by the agency's users with no company set are included. Sales that have not qualified are left out, using the same rule as the agent dashboard commission totals. A sale counts as cancelled when paymentStatus is Cancelled, or status is Cancelled or No Sale. This is an API v2 endpoint, so it sits on the host rather than under /services.",
+        "operationId": "getSalesAndCommission",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "X-Muuvo-Key missing or invalid"
+          },
+          "500": {
+            "description": "Unexpected error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "paymentStatus",
+            "in": "query",
+            "required": false,
+            "description": "Optional. Only return sales with this payment status (not case-sensitive).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Pending",
+                "Ready for Payment",
+                "Paid",
+                "Cancelled"
+              ]
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1205,7 +1263,8 @@
         "type": "object",
         "properties": {
           "resultCode": {
-            "type": "string"
+            "type": "string",
+            "description": "success or fail."
           },
           "resultId": {
             "type": "integer",
@@ -2497,6 +2556,77 @@
           "energyOptIn": {
             "type": "boolean",
             "description": "The lead has opted in to energy offers."
+          }
+        }
+      },
+      "SalesResponse": {
+        "type": "object",
+        "properties": {
+          "resultCode": {
+            "type": "string",
+            "description": "success or fail."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "saleRef": {
+                  "type": "string"
+                },
+                "externalSalesRef": {
+                  "type": "string"
+                },
+                "dateOfSale": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "paymentStatus": {
+                  "type": "string"
+                },
+                "commission": {
+                  "type": "number"
+                },
+                "pendingBalance": {
+                  "type": "number"
+                },
+                "readyForPaymentBalance": {
+                  "type": "number"
+                },
+                "paidBalance": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "totalPendingBalance": {
+                "type": "number"
+              },
+              "totalReadyForPaymentBalance": {
+                "type": "number"
+              },
+              "totalPaidBalance": {
+                "type": "number"
+              },
+              "cancelledCount": {
+                "type": "number"
+              },
+              "errorCount": {
+                "type": "number"
+              },
+              "count": {
+                "type": "number"
+              }
+            }
           }
         }
       }

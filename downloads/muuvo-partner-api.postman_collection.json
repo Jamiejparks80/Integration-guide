@@ -30,6 +30,10 @@
       "value": "https://agent.muuvostaging.com/services"
     },
     {
+      "key": "hostUrl",
+      "value": "https://agent.muuvostaging.com"
+    },
+    {
       "key": "apiKey",
       "value": ""
     }
@@ -977,6 +981,39 @@
               ]
             },
             "description": "Removes the home buyer."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Get sales and commission",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hostUrl}}/api/v2/sales",
+              "host": [
+                "{{hostUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "sales"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "paymentStatus",
+                  "value": "Pending",
+                  "description": "Optional. Only return sales with this payment status (not case-sensitive).",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Returns the sales for the agency the API key belongs to, newest first, with the date of sale and commission balances by payment status. Sales made by the agency's users with no company set are included. Sales that have not qualified are left out, using the same rule as the agent dashboard commission totals. A sale counts as cancelled when paymentStatus is Cancelled, or status is Cancelled or No Sale. This is an API v2 endpoint, so it sits on the host rather than under /services."
           }
         }
       ]
