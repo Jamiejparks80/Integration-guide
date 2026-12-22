@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Muuvo Partner API",
-    "version": "1.1",
+    "version": "1.2",
     "description": "Partner API for sending tenancies, tenant leads and home buyers to Muuvo, and reading back sales and commission. Full guide: https://developerguide.muuvo.dev/"
   },
   "servers": [
@@ -1903,7 +1903,8 @@
                 "type": "object",
                 "properties": {
                   "reading": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The opening water reading. Returned as reading. Send it as waterMeterReading in POST /tenancies, or meterReading in /start."
                   },
                   "meterReadingDate": {
                     "type": "string",
