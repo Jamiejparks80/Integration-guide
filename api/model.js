@@ -48,6 +48,7 @@
     voidService: 'Opts the tenancy into the British Gas void service. Recommended: true.',
     meterReading2: 'Economy 7 meters only.', electricMeterReading_2: 'Economy 7 meters only.',
     MPAN: 'Store as text so leading zeros are kept.', MPRN: 'Store as text so leading zeros are kept.',
+    reading: 'The opening water reading. Returned as reading. Send it as waterMeterReading in POST /tenancies, or meterReading in /start.',
     forwardingAddress: "The outgoing tenants' forwarding address, sent at move-out.",
     isStudentLet: 'Tells the council it is a student property.',
     mediaOptIn: 'The lead has opted in to media offers.', energyOptIn: 'The lead has opted in to energy offers.',
@@ -139,7 +140,7 @@
   var idNames = { 'Tenant leads': 'tenantLeadId', 'Home buyers': 'homeBuyerId' };
 
   var model = {
-    version: '1.1',
+    version: '1.2',
     servers: { staging: 'https://agent.muuvostaging.com/services', production: 'https://agent.muuvo.co.uk/services' },
     // Host roots, for endpoints marked root: true (API v2, e.g. /api/v2/sales).
     hosts: { staging: 'https://agent.muuvostaging.com', production: 'https://agent.muuvo.co.uk' },
