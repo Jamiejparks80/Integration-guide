@@ -523,6 +523,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 
       <h3>Endpoint reference</h3>
       <p>Every endpoint available to integration partners, grouped by record. Select one to see its fields, an example request in your language, the possible responses and an example response. Code examples use staging; switch the base URL to production once you have production keys. Sales is an API v2 endpoint, so its path starts from the host (<code>https://agent.muuvo.co.uk/api/v2/sales</code>) rather than <code>/services</code>.</p>
+      <div class="note" id="versions"><strong>Which API version to use</strong><p>API v2 is not fully rolled out, and some integrations don't use it at all. Those that do use it only for closing readings, forwarding addresses, creating agencies and reading sales. Everything else uses the <code>/services</code> endpoints. The <code>/end</code> and <code>/updateForwardingAddress</code> entries below are the <code>/services</code> versions. Before you build closing readings or forwarding addresses, ask your Muuvo contact which version applies to you.</p></div>
       <div id="endpoints" class="ep-groups"></div>
     </section>
 
@@ -840,7 +841,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
         <table>
           <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
           <tbody>
-            <tr><td><b>1.2</b></td><td>December 2026</td><td>Added <a href="#readings">meter reading field names</a> for each call and a comparison of <a href="#utility">meter field names by record</a>. Added the 401 response for Get Sales to the status table. No endpoints have changed.</td></tr>
+            <tr><td><b>1.2</b></td><td>December 2026</td><td>Added <a href="#readings">meter reading field names</a> for each call and a comparison of <a href="#utility">meter field names by record</a>. Added the 401 response for Get Sales to the status table. Added a note on <a href="#versions">which API version to use</a>. No endpoints have changed.</td></tr>
             <tr><td><b>1.1</b></td><td>December 2026</td><td>Added Get Sales (<code>GET /api/v2/sales</code>): the agency's sales with date of sale and commission balances by payment status, with an optional <code>paymentStatus</code> filter.</td></tr>
             <tr><td><b>1.0</b></td><td>October 2026</td><td>First release of the partner guide, covering landlords, properties, tenancies, tenants, tenant leads and home buyers.</td></tr>
           </tbody>
