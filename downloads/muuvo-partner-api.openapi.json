@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Muuvo Partner API",
-    "version": "1.3",
+    "version": "1.4",
     "description": "Partner API for sending tenancies, tenant leads and home buyers to Muuvo, and reading back sales and commission. Full guide: https://developerguide.muuvo.dev/"
   },
   "servers": [
