@@ -114,21 +114,22 @@
       { m: 'POST', p: '/tenancies/{tenancyId}/tenants/{tenantId}', d: 'Update a tenant', n: 'Note this update uses POST, not PUT.', req: 'AddTenant', res: 'APIResponse', codes: codes({ 400: 'Invalid inputs', 404: 'Invalid ID' }) },
       { m: 'DELETE', p: '/tenancies/{tenancyId}/tenants/{tenantId}', d: 'Delete a tenant', n: 'Removes the tenant from the tenancy.', codes: { 400: 'Invalid ID supplied', 404: 'Tenant not found' } }
     ] },
-    { name: 'Tenant leads', endpoints: [
+    // secondary: true marks groups outside the core integration. The page shows a warning above the first one.
+    { name: 'Tenant leads', secondary: true, endpoints: [
       { m: 'GET', p: '/tenantLeads', d: 'List all tenant leads', n: 'Returns every tenant lead on your account.', res: ['TenantLead'], codes: codes({}) },
       { m: 'POST', p: '/tenantLeads', d: 'Create a tenant lead', n: 'Only for agents who have opted out of utility management. Sends Muuvo a tenant to call and email about products, without any council or utility notifications. Do not use it alongside pre-tenancies, tenancies or end of tenancies, as this creates duplicate records.', req: 'AddTenantLead', res: 'APIResponse', codes: codes(BAD) },
       { m: 'GET', p: '/tenantLeads/{id}', d: 'Get a tenant lead', n: 'Returns one tenant lead, including utility data for the address.', res: 'TenantLead', codes: codes({ 404: 'Tenant lead not found' }) },
       { m: 'PUT', p: '/tenantLeads/{id}', d: 'Update a tenant lead', n: 'Send the full lead with the corrections.', req: 'AddTenantLead', res: 'APIResponse', codes: codes({ 400: 'Invalid inputs', 404: 'Invalid ID' }) },
       { m: 'DELETE', p: '/tenantLeads/{id}', d: 'Delete a tenant lead', n: 'Removes the tenant lead.', codes: { 400: 'Invalid ID supplied', 404: 'Tenant lead not found' } }
     ] },
-    { name: 'Home buyers', endpoints: [
+    { name: 'Home buyers', secondary: true, endpoints: [
       { m: 'GET', p: '/homeBuyers', d: 'List all home buyers', n: 'Returns every home buyer lead on your account.', res: ['HomeBuyer'], codes: codes({}) },
       { m: 'POST', p: '/homeBuyers', d: 'Create a home buyer', n: 'A buyer from your sales side to offer Muuvo services to before they move in.', req: 'AddHomeBuyer', res: 'APIResponse', codes: codes(BAD) },
       { m: 'GET', p: '/homeBuyers/{id}', d: 'Get a home buyer', n: 'Returns one home buyer, including utility data for the address.', res: 'HomeBuyer', codes: codes({ 404: 'Home buyer not found' }) },
       { m: 'PUT', p: '/homeBuyers/{id}', d: 'Update a home buyer', n: 'Send the full home buyer with the corrections.', req: 'AddHomeBuyer', res: 'APIResponse', codes: codes({ 400: 'Invalid inputs', 404: 'Invalid ID' }) },
       { m: 'DELETE', p: '/homeBuyers/{id}', d: 'Delete a home buyer', n: 'Removes the home buyer.', codes: { 400: 'Invalid ID supplied', 404: 'Home buyer not found' } }
     ] },
-    { name: 'Sales', endpoints: [
+    { name: 'Sales', secondary: true, endpoints: [
       // root: true means the path sits on the host, not under /services (API v2).
       { m: 'GET', p: '/api/v2/sales', root: true, d: 'Get sales and commission', n: 'Returns the sales for the agency the API key belongs to, newest first, with the date of sale and commission balances by payment status. Sales made by the agency\'s users with no company set are included. Sales that have not qualified are left out, using the same rule as the agent dashboard commission totals. A sale counts as cancelled when paymentStatus is Cancelled, or status is Cancelled or No Sale. This is an API v2 endpoint, so it sits on the host rather than under /services.',
         q: [{ name: 'paymentStatus', note: 'Optional. Only return sales with this payment status (not case-sensitive).', enum: ['Pending', 'Ready for Payment', 'Paid', 'Cancelled'] }],
@@ -140,7 +141,7 @@
   var idNames = { 'Tenant leads': 'tenantLeadId', 'Home buyers': 'homeBuyerId' };
 
   var model = {
-    version: '1.3',
+    version: '1.4',
     servers: { staging: 'https://agent.muuvostaging.com/services', production: 'https://agent.muuvo.co.uk/services' },
     // Host roots, for endpoints marked root: true (API v2, e.g. /api/v2/sales).
     hosts: { staging: 'https://agent.muuvostaging.com', production: 'https://agent.muuvo.co.uk' },
