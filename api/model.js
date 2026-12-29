@@ -116,7 +116,7 @@
     ] },
     { name: 'Tenant leads', endpoints: [
       { m: 'GET', p: '/tenantLeads', d: 'List all tenant leads', n: 'Returns every tenant lead on your account.', res: ['TenantLead'], codes: codes({}) },
-      { m: 'POST', p: '/tenantLeads', d: 'Create a tenant lead', n: 'A tenant to offer Muuvo services to, without any council or utility notifications.', req: 'AddTenantLead', res: 'APIResponse', codes: codes(BAD) },
+      { m: 'POST', p: '/tenantLeads', d: 'Create a tenant lead', n: 'Only for agents who have opted out of utility management. Sends Muuvo a tenant to call and email about products, without any council or utility notifications. Do not use it alongside pre-tenancies, tenancies or end of tenancies, as this creates duplicate records.', req: 'AddTenantLead', res: 'APIResponse', codes: codes(BAD) },
       { m: 'GET', p: '/tenantLeads/{id}', d: 'Get a tenant lead', n: 'Returns one tenant lead, including utility data for the address.', res: 'TenantLead', codes: codes({ 404: 'Tenant lead not found' }) },
       { m: 'PUT', p: '/tenantLeads/{id}', d: 'Update a tenant lead', n: 'Send the full lead with the corrections.', req: 'AddTenantLead', res: 'APIResponse', codes: codes({ 400: 'Invalid inputs', 404: 'Invalid ID' }) },
       { m: 'DELETE', p: '/tenantLeads/{id}', d: 'Delete a tenant lead', n: 'Removes the tenant lead.', codes: { 400: 'Invalid ID supplied', 404: 'Tenant lead not found' } }
@@ -140,7 +140,7 @@
   var idNames = { 'Tenant leads': 'tenantLeadId', 'Home buyers': 'homeBuyerId' };
 
   var model = {
-    version: '1.2',
+    version: '1.3',
     servers: { staging: 'https://agent.muuvostaging.com/services', production: 'https://agent.muuvo.co.uk/services' },
     // Host roots, for endpoints marked root: true (API v2, e.g. /api/v2/sales).
     hosts: { staging: 'https://agent.muuvostaging.com', production: 'https://agent.muuvo.co.uk' },

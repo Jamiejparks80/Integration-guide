@@ -744,7 +744,7 @@
               ],
               "variable": []
             },
-            "description": "A tenant to offer Muuvo services to, without any council or utility notifications.",
+            "description": "Only for agents who have opted out of utility management. Sends Muuvo a tenant to call and email about products, without any council or utility notifications. Do not use it alongside pre-tenancies, tenancies or end of tenancies, as this creates duplicate records.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"string\",\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"contactNumber\": \"string\",\n  \"email\": \"string\",\n  \"address\": {\n    \"addressLine1\": \"string\",\n    \"addressLine2\": \"string\",\n    \"addressLine3\": \"string\",\n    \"townOrCity\": \"string\",\n    \"county\": \"string\",\n    \"postcode\": \"string\"\n  },\n  \"dateOfBirth\": \"string\",\n  \"moveInDate\": \"string\",\n  \"mediaOptIn\": true,\n  \"energyOptIn\": true\n}",

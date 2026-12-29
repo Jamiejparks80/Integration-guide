@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Muuvo Partner API",
-    "version": "1.2",
+    "version": "1.3",
     "description": "Partner API for sending tenancies, tenant leads and home buyers to Muuvo, and reading back sales and commission. Full guide: https://developerguide.muuvo.dev/"
   },
   "servers": [
@@ -887,7 +887,7 @@
           "Tenant leads"
         ],
         "summary": "Create a tenant lead",
-        "description": "A tenant to offer Muuvo services to, without any council or utility notifications.",
+        "description": "Only for agents who have opted out of utility management. Sends Muuvo a tenant to call and email about products, without any council or utility notifications. Do not use it alongside pre-tenancies, tenancies or end of tenancies, as this creates duplicate records.",
         "operationId": "createATenantLead",
         "responses": {
           "200": {
